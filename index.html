@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STPOS Admin Portal</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --sidebar-width: 250px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            background-color: #f5f7fb;
+            color: var(--dark);
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            color: white;
+            position: fixed;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+        
+        .logo {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .logo h2 {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .nav-links {
+            list-style: none;
+        }
+        
+        .nav-links li {
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-links li:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+        
+        .nav-links li.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0 20px;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h3 {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .card .trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .trend.positive {
+            color: #4ade80;
+        }
+        
+        .trend.negative {
+            color: var(--danger);
+        }
+        
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--gray);
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status.active {
+            background-color: #e7f7ef;
+            color: #2ecc71;
+        }
+        
+        .status.inactive {
+            background-color: #fde8e8;
+            color: var(--danger);
+        }
+        
+        .status.pending {
+            background-color: #fef5e7;
+            color: var(--warning);
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit {
+            background-color: #e3f2fd;
+            color: var(--primary);
+        }
+        
+        .btn-delete {
+            background-color: #ffebee;
+            color: var(--danger);
+            margin-left: 5px;
+        }
+        
+        .btn-edit:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        /* Content sections */
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                overflow: hidden;
+            }
+            
+            .sidebar .logo h2, .sidebar .nav-text {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <h2>STPOS Admin</h2>
+        </div>
+        <ul class="nav-links">
+            <li class="active" data-target="dashboard">
+                <a href="#">
+                    <span>📊</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            <li data-target="users">
+                <a href="#">
+                    <span>👥</span>
+                    <span class="nav-text">User Management</span>
+                </a>
+            </li>
+            <li data-target="roles">
+                <a href="#">
+                    <span>🔐</span>
+                    <span class="nav-text">Roles & Permissions</span>
+                </a>
+            </li>
+            <li data-target="sales">
+                <a href="#">
+                    <span>💰</span>
+                    <span class="nav-text">Sales & Targets</span>
+                </a>
+            </li>
+            <li data-target="catalogs">
+                <a href="#">
+                    <span>📦</span>
+                    <span class="nav-text">Catalogs</span>
+                </a>
+            </li>
+            <li data-target="settings">
+                <a href="#">
+                    <span>⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </li>
+            <li data-target="integrations">
+                <a href="#">
+                    <span>🔗</span>
+                    <span class="nav-text">Integrations</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Admin Portal Dashboard</h1>
+            <div class="user-info">
+                <div class="avatar">AJ</div>
+                <div>
+                    <div>Admin User</div>
+                    <div style="font-size: 0.8rem; color: var(--gray);">admin@stpos.com</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="dashboard-cards">
+                <div class="card">
+                    <h3>Total Users</h3>
+                    <div class="value">1,248</div>
+                    <div class="trend positive">↑ 12% from last month</div>
+                </div>
+                <div class="card">
+                    <h3>Monthly Revenue</h3>
+                    <div class="value">$42,580</div>
+                    <div class="trend positive">↑ 8% from last month</div>
+                </div>
+                <div class="card">
+                    <h3>Active Sessions</h3>
+                    <div class="value">342</div>
+                    <div class="trend negative">↓ 5% from yesterday</div>
+                </div>
+                <div class="card">
+                    <h3>Pending Tasks</h3>
+                    <div class="value">18</div>
+                    <div class="trend positive">↓ 3 from yesterday</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>Recent Users</h2>
+                    <button class="btn-primary">Export Report</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>John Smith</td>
+                            <td>john.smith@example.com</td>
+                            <td>Administrator</td>
+                            <td><span class="status active">Active</span></td>
+                            <td>2 hours ago</td>
+                            <td>
+                                <button class="action-btn btn-edit">Edit</button>
+                                <button class="action-btn btn-delete">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Sarah Johnson</td>
+                            <td>sarah.j@example.com</td>
+                            <td>Manager</td>
+                            <td><span class="status active">Active</span></td>
+                            <td>5 hours ago</td>
+                            <td>
+                                <button class="action-btn btn-edit">Edit</button>
+                                <button class="action-btn btn-delete">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Michael Brown</td>
+                            <td>m.brown@example.com</td>
+                            <td>Sales Agent</td>
+                            <td><span class="status inactive">Inactive</span></td>
+                            <td>3 days ago</td>
+                            <td>
+                                <button class="action-btn btn-edit">Edit</button>
+                                <button class="action-btn btn-delete">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Emily Davis</td>
+                            <td>emily.davis@example.com</td>
+                            <td>Support</td>
+                            <td><span class="status active">Active</span></td>
+                            <td>1 day ago</td>
+                            <td>
+                                <button class="action-btn btn-edit">Edit</button>
+                                <button class="action-btn btn-delete">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Robert Wilson</td>
+                            <td>r.wilson@example.com</td>
+                            <td>Viewer</td>
+                            <td><span class="status pending">Pending</span></td>
+                            <td>Never</td>
+                            <td>
+                                <button class="action-btn btn-edit">Edit</button>
+                                <button class="action-btn btn-delete">Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- User Management Section -->
+        <div id="users" class="content-section">
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>User Management</h2>
+                    <button class="btn-primary" id="addUserBtn">Add New User</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <!-- Users will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Add User Form (initially hidden) -->
+            <div class="form-container" id="userForm" style="display: none;">
+                <h2 id="userFormTitle">Add New User</h2>
+                <form id="userFormElement">
+                    <input type="hidden" id="userId">
+                    <div class="form-group">
+                        <label for="userName">Full Name</label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userEmail">Email Address</label>
+                        <input type="email" id="userEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userRole">Role</label>
+                        <select id="userRole" required>
+                            <option value="">Select Role</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Sales Agent">Sales Agent</option>
+                            <option value="Support">Support</option>
+                            <option value="Viewer">Viewer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="userDepartment">Department</label>
+                        <select id="userDepartment" required>
+                            <option value="">Select Department</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Support">Support</option>
+                            <option value="IT">IT</option>
+                            <option value="Finance">Finance</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="userStatus">Status</label>
+                        <select id="userStatus" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Save User</button>
+                    <button type="button" class="btn-primary" id="cancelUserBtn" style="background-color: var(--gray);">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Roles & Permissions Section -->
+        <div id="roles" class="content-section">
+            <div class="tabs">
+                <div class="tab active" data-tab="roles">Roles</div>
+                <div class="tab" data-tab="permissions">Permissions</div>
+            </div>
+
+            <div id="roles-tab" class="tab-content active">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Role-Based Access Control (RBAC)</h2>
+                        <button class="btn-primary">Add New Role</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Role Name</th>
+                                <th>Description</th>
+                                <th>Users</th>
+                                <th>Permissions</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Administrator</td>
+                                <td>Full system access with all permissions</td>
+                                <td>5</td>
+                                <td>All</td>
+                                <td>
+                                    <button class="action-btn btn-edit">Edit</button>
+                                    <button class="action-btn btn-delete">Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Manager</td>
+                                <td>Can manage users and view reports</td>
+                                <td>12</td>
+                                <td>Limited</td>
+                                <td>
+                                    <button class="action-btn btn-edit">Edit</button>
+                                    <button class="action-btn btn-delete">Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Sales Agent</td>
+                                <td>Can manage sales and customer data</td>
+                                <td>24</td>
+                                <td>Sales Only</td>
+                                <td>
+                                    <button class="action-btn btn-edit">Edit</button>
+                                    <button class="action-btn btn-delete">Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Support</td>
+                                <td>Can access support tickets and knowledge base</td>
+                                <td>8</td>
+                                <td>Support Only</td>
+                                <td>
+                                    <button class="action-btn btn-edit">Edit</button>
+                                    <button class="action-btn btn-delete">Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Viewer</td>
+                                <td>Read-only access to dashboards and reports</td>
+                                <td>15</td>
+                                <td>View Only</td>
+                                <td>
+                                    <button class="action-btn btn-edit">Edit</button>
+                                    <button class="action-btn btn-delete">Delete</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="permissions-tab" class="tab-content">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Permission Matrix</h2>
+                        <button class="btn-primary">Manage Permissions</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Permission</th>
+                                <th>Administrator</th>
+                                <th>Manager</th>
+                                <th>Sales Agent</th>
+                                <th>Support</th>
+                                <th>Viewer</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>View Dashboard</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                            </tr>
+                            <tr>
+                                <td>Manage Users</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✗</td>
+                                <td>✗</td>
+                                <td>✗</td>
+                            </tr>
+                            <tr>
+                                <td>Manage Roles</td>
+                                <td>✓</td>
+                                <td>✗</td>
+                                <td>✗</td>
+                                <td>✗</td>
+                                <td>✗</td>
+                            </tr>
+                            <tr>
+                                <td>View Reports</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                            </tr>
+                            <tr>
+                                <td>Export Data</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✗</td>
+                                <td>✗</td>
+                            </tr>
+                            <tr>
+                                <td>Manage Sales</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✗</td>
+                                <td>✗</td>
+                            </tr>
+                            <tr>
+                                <td>Manage Support Tickets</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✗</td>
+                                <td>✓</td>
+                                <td>✗</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales & Targets Section -->
+        <div id="sales" class="content-section">
+            <div class="dashboard-cards">
+                <div class="card">
+                    <h3>Monthly Target</h3>
+                    <div class="value">$50,000</div>
+                    <div class="trend positive">85% achieved</div>
+                </div>
+                <div class="card">
+                    <h3>Revenue YTD</h3>
+                    <div class="value">$425,800</div>
+                    <div class="trend positive">↑ 15% from last year</div>
+                </div>
+                <div class="card">
+                    <h3>Active Deals</h3>
+                    <div class="value">42</div>
+                    <div class="trend positive">↑ 5 from last week</div>
+                </div>
+                <div class="card">
+                    <h3>Conversion Rate</h3>
+                    <div class="value">24%</div>
+                    <div class="trend negative">↓ 2% from last month</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>Sales Performance</h2>
+                    <button class="btn-primary">Generate Report</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sales Agent</th>
+                            <th>Deals Closed</th>
+                            <th>Revenue</th>
+                            <th>Target</th>
+                            <th>Progress</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>John Smith</td>
+                            <td>12</td>
+                            <td>$15,400</td>
+                            <td>$18,000</td>
+                            <td>
+                                <div style="background: #e0e0e0; border-radius: 10px; height: 8px; width: 100%;">
+                                    <div style="background: var(--primary); height: 100%; width: 85%; border-radius: 10px;"></div>
+                                </div>
+                                <div style="text-align: center; font-size: 0.8rem; margin-top: 5px;">85%</div>
+                            </td>
+                            <td><span class="status active">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Sarah Johnson</td>
+                            <td>8</td>
+                            <td>$12,200</td>
+                            <td>$15,000</td>
+                            <td>
+                                <div style="background: #e0e0e0; border-radius: 10px; height: 8px; width: 100%;">
+                                    <div style="background: var(--primary); height: 100%; width: 81%; border-radius: 10px;"></div>
+                                </div>
+                                <div style="text-align: center; font-size: 0.8rem; margin-top: 5px;">81%</div>
+                            </td>
+                            <td><span class="status active">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Michael Brown</td>
+                            <td>5</td>
+                            <td>$7,800</td>
+                            <td>$12,000</td>
+                            <td>
+                                <div style="background: #e0e0e0; border-radius: 10px; height: 8px; width: 100%;">
+                                    <div style="background: var(--warning); height: 100%; width: 65%; border-radius: 10px;"></div>
+                                </div>
+                                <div style="text-align: center; font-size: 0.8rem; margin-top: 5px;">65%</div>
+                            </td>
+                            <td><span class="status pending">Needs Attention</span></td>
+                        </tr>
+                        <tr>
+                            <td>Emily Davis</td>
+                            <td>10</td>
+                            <td>$14,500</td>
+                            <td>$16,000</td>
+                            <td>
+                                <div style="background: #e0e0e0; border-radius: 10px; height: 8px; width: 100%;">
+                                    <div style="background: var(--primary); height: 100%; width: 90%; border-radius: 10px;"></div>
+                                </div>
+                                <div style="text-align: center; font-size: 0.8rem; margin-top: 5px;">90%</div>
+                            </td>
+                            <td><span class="status active">On Track</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Other sections would follow similar structure -->
+        <div id="catalogs" class="content-section">
+            <div class="table-container">
+                <h2>Product Catalogs</h2>
+                <p>Catalog management functionality would be implemented here.</p>
+            </div>
+        </div>
+
+        <div id="settings" class="content-section">
+            <div class="form-container">
+                <h2>System Settings</h2>
+                <p>System configuration options would be implemented here.</p>
+            </div>
+        </div>
+
+        <div id="integrations" class="content-section">
+            <div class="table-container">
+                <h2>Third-Party Integrations</h2>
+                <div style="display: flex; gap: 20px; margin-top: 20px;">
+                    <div class="card" style="text-align: center;">
+                        <h3>Stripe</h3>
+                        <p>Payment Processing</p>
+                        <button class="btn-primary" style="margin-top: 15px;">Configure</button>
+                    </div>
+                    <div class="card" style="text-align: center;">
+                        <h3>PandaDoc</h3>
+                        <p>Document Workflows</p>
+                        <button class="btn-primary" style="margin-top: 15px;">Configure</button>
+                    </div>
+                    <div class="card" style="text-align: center;">
+                        <h3>Google</h3>
+                        <p>Authentication</p>
+                        <button class="btn-primary" style="margin-top: 15px;">Configure</button>
+                    </div>
+                    <div class="card" style="text-align: center;">
+                        <h3>Microsoft</h3>
+                        <p>Authentication</p>
+                        <button class="btn-primary" style="margin-top: 15px;">Configure</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample user data
+        const users = [
+            { id: 1, name: "John Smith", email: "john.smith@example.com", role: "Administrator", department: "IT", status: "Active" },
+            { id: 2, name: "Sarah Johnson", email: "sarah.j@example.com", role: "Manager", department: "Sales", status: "Active" },
+            { id: 3, name: "Michael Brown", email: "m.brown@example.com", role: "Sales Agent", department: "Sales", status: "Inactive" },
+            { id: 4, name: "Emily Davis", email: "emily.davis@example.com", role: "Support", department: "Support", status: "Active" },
+            { id: 5, name: "Robert Wilson", email: "r.wilson@example.com", role: "Viewer", department: "Marketing", status: "Pending" }
+        ];
+
+        // Navigation functionality
+        document.querySelectorAll('.nav-links li').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all nav items
+                document.querySelectorAll('.nav-links li').forEach(li => {
+                    li.classList.remove('active');
+                });
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                // Hide all content sections
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Show the selected content section
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+
+        // Tab functionality for Roles & Permissions
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show the selected tab content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+
+        // User Management functionality
+        function renderUserTable() {
+            const userTableBody = document.getElementById('userTableBody');
+            userTableBody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role}</td>
+                    <td>${user.department}</td>
+                    <td><span class="status ${user.status.toLowerCase()}">${user.status}</span></td>
+                    <td>
+                        <button class="action-btn btn-edit" onclick="editUser(${user.id})">Edit</button>
+                        <button class="action-btn btn-delete" onclick="deleteUser(${user.id})">Delete</button>
+                    </td>
+                `;
+                userTableBody.appendChild(row);
+            });
+        }
+
+        // Add User button functionality
+        document.getElementById('addUserBtn').addEventListener('click', function() {
+            document.getElementById('userFormTitle').textContent = 'Add New User';
+            document.getElementById('userForm').style.display = 'block';
+            document.getElementById('userFormElement').reset();
+            document.getElementById('userId').value = '';
+        });
+
+        // Cancel User Form
+        document.getElementById('cancelUserBtn').addEventListener('click', function() {
+            document.getElementById('userForm').style.display = 'none';
+        });
+
+        // User Form Submission
+        document.getElementById('userFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userId = document.getElementById('userId').value;
+            const userName = document.getElementById('userName').value;
+            const userEmail = document.getElementById('userEmail').value;
+            const userRole = document.getElementById('userRole').value;
+            const userDepartment = document.getElementById('userDepartment').value;
+            const userStatus = document.getElementById('userStatus').value;
+            
+            if (userId) {
+                // Edit existing user
+                const userIndex = users.findIndex(user => user.id == userId);
+                if (userIndex !== -1) {
+                    users[userIndex] = {
+                        id: parseInt(userId),
+                        name: userName,
+                        email: userEmail,
+                        role: userRole,
+                        department: userDepartment,
+                        status: userStatus
+                    };
+                }
+            } else {
+                // Add new user
+                const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+                users.push({
+                    id: newId,
+                    name: userName,
+                    email: userEmail,
+                    role: userRole,
+                    department: userDepartment,
+                    status: userStatus
+                });
+            }
+            
+            renderUserTable();
+            document.getElementById('userForm').style.display = 'none';
+            alert('User saved successfully!');
+        });
+
+        // Edit User
+        window.editUser = function(id) {
+            const user = users.find(u => u.id === id);
+            if (user) {
+                document.getElementById('userFormTitle').textContent = 'Edit User';
+                document.getElementById('userId').value = user.id;
+                document.getElementById('userName').value = user.name;
+                document.getElementById('userEmail').value = user.email;
+                document.getElementById('userRole').value = user.role;
+                document.getElementById('userDepartment').value = user.department;
+                document.getElementById('userStatus').value = user.status;
+                document.getElementById('userForm').style.display = 'block';
+            }
+        };
+
+        // Delete User
+        window.deleteUser = function(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                const userIndex = users.findIndex(user => user.id === id);
+                if (userIndex !== -1) {
+                    users.splice(userIndex, 1);
+                    renderUserTable();
+                    alert('User deleted successfully!');
+                }
+            }
+        };
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderUserTable();
+            
+            // Add some interactive elements
+            document.querySelectorAll('.btn-edit, .btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    // In a real application, this would trigger specific actions
+                    console.log('Button clicked:', this.textContent);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
